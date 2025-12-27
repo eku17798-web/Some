@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Pookie 🌸🐾</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --soft-pink: #ffdde1; --hot-pink: #ff758c; --bg-gradient: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%); }
+        body { margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; background: var(--bg-gradient); color: #5d5d5d; overflow-x: hidden; text-align: center; min-height: 100vh; }
+        
+        #lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-gradient); z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .kitty-timer img { width: 150px; border-radius: 20px; border: 4px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        #countdown-display { font-size: 2.2rem; font-weight: bold; color: white; text-shadow: 2px 2px var(--hot-pink); }
+        
+        #main-content { display: none; }
+        .page { display: none; padding: 20px; animation: fadeIn 0.8s ease-in-out; position: relative; min-height: 80vh; }
+        .page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h1 { font-family: 'Fredoka One', cursive; color: white; text-shadow: 2px 2px var(--hot-pink); }
+        
+        .btn { background: white; color: var(--hot-pink); border: none; padding: 15px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; margin: 10px; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .btn:hover { transform: scale(1.1); }
+        
+        /* Specific styling for the running button */
+        #run-btn { position: absolute; transition: all 0.2s ease; z-index: 10; }
+
+        .meme-img { width: 90%; max-width: 320px; border-radius: 20px; border: 6px solid white; margin: 20px auto; display: block; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .shaky-icon { font-size: 4rem; cursor: pointer; display: inline-block; animation: shake 0.6s infinite alternate ease-in-out; margin: 15px; }
+        @keyframes shake { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+        
+        .floating { position: fixed; pointer-events: none; z-index: -1; opacity: 0.6; animation: floatUp 6s linear infinite; }
+        @keyframes floatUp { from { transform: translateY(110vh); } to { transform: translateY(-10vh); } }
+        canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1000; }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen">
+        <div class="kitty-timer"><img src="67975.jpg" alt="Hello Kitty"></div>
+        <div id="countdown-display">Loading...</div>
+        <p style="color:white; font-weight:bold; margin-top:10px;">🔒 Locked until New Year!</p>
+    </div>
+
+    <div id="main-content">
+        <div id="start-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg-gradient); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+            <h1>For my pookie... 🌸</h1>
+            <button class="btn" onclick="initExperience()">Click to open 🎁</button>
+        </div>
+
+        <div id="page2" class="page">
+            <h1>Are you ready?</h1>
+            <div style="height: 200px; width: 100%; position: relative; display: flex; justify-content: center; align-items: center;">
+                <button class="btn" onclick="showPage('page4')">Yes</button>
+                <button class="btn" id="run-btn" onmouseover="runAway()" onclick="runAway()">No</button>
+            </div>
+        </div>
+
+        <div id="page3" class="page">
+            <img src="67298.jpg" class="meme-img"> 
+            <h1>HOW DARE YOU! 😤</h1>
+            <button class="btn" onclick="showPage('page2')">Back 🥺</button>
+        </div>
+
+        <div id="page4" class="page">
+            <h1>Are you really ready?</h1>
+            <button class="btn" onclick="startFireworks()">YES! 🎆</button>
+        </div>
+
+        <div id="page5" class="page">
+            <canvas id="fireworksCanvas"></canvas>
+            <h1 style="position:relative; z-index:1001;">HAPPY NEW YEAR POOKIE! 💖</h1>
+            <button class="btn" onclick="showPage('page6')" style="position:relative; z-index:1001;">Next ➡</button>
+        </div>
+
+        <div id="page6" class="page">
+            <h1>Pick a gift... 🎁</h1>
+            <div>
+                <div class="shaky-icon" onclick="showDetail('letter')">💌</div>
+                <div class="shaky-icon" onclick="showDetail('camera')">📷</div>
+                <div class="shaky-icon" onclick="showDetail('flowers')">💐</div>
+                <div class="shaky-icon" onclick="showDetail('music')">🎵</div>
+            </div>
+        </div>
+
+        <div id="detail-page" class="page">
+            <div id="detail-content"></div>
+            <button class="btn" onclick="stopMusic(); showPage('page6');">Back ⬅</button>
+        </div>
+
+        <audio id="bg-music" loop preload="auto">
+            <source src="Saving All My Love for You (Acoustic) [sdg-m5F1YhI].mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // PREVIEW DATE (Passed)
+        const targetDate = new Date("Dec 20, 2025 00:00:00").getTime();
+        const music = document.getElementById('bg-music');
+
+        const checkTime = setInterval(() => {
+            const now = new Date().getTime();
+            if (targetDate - now <= 0) {
+                clearInterval(checkTime);
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            } else {
+                // Timer display logic...
+            }
+        }, 1000);
+
+        function runAway() {
+            const btn = document.getElementById('run-btn');
+            // Move the button to a random spot within the window
+            const x = Math.random() * (window.innerWidth - btn.clientWidth);
+            const y = Math.random() * (window.innerHeight - btn.clientHeight);
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function initExperience() {
+            document.getElementById('start-overlay').style.display = 'none';
+            showPage('page2');
+            music.play().then(() => { music.pause(); music.currentTime = 0; });
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function showDetail(type) {
+            const content = document.getElementById('detail-content');
+            showPage('detail-page');
+            if(type === 'letter') {
+                content.innerHTML = `<h1>💌</h1><div style="background:white; padding:20px; border-radius:15px; color:#ff4d6d; font-weight:600;">"You have made my year very special, I hope you will give me the chance to make you feel as happy as you have made me"</div>`;
+            } else if(type === 'flowers') {
+                content.innerHTML = `<h1>💐</h1><img src="67954.jpg" class="meme-img"><p style="font-weight:bold; color:white;">Im not there right now so take these flowers, they're not as cute as you tho 😘</p>`; 
+            } else if(type === 'camera') {
+                content.innerHTML = `<h1>📷</h1><img src="67957.jpg" class="meme-img"><p style="font-weight:bold; color:white;">You were the best gift i got this year</p>`; 
+            } else if(type === 'music') {
+                music.play();
+                content.innerHTML = `<h1>🎵</h1><p style="color:white; font-weight:bold;">Saving all my love for you - Mateo Oxley</p>`;
+            }
+        }
+
+        function stopMusic() { music.pause(); music.currentTime = 0; }
+
+        function startFireworks() {
+            showPage('page5');
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            function draw() {
+                ctx.fillStyle = 'rgba(238, 156, 167, 0.2)';
+                ctx.fillRect(0,0, canvas.width, canvas.height);
+                for(let i=0; i<8; i++){
+                    ctx.fillStyle = `hsl(${Math.random()*360}, 100%, 75%)`;
+                    ctx.beginPath(); ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, 2, 0, Math.PI*2); ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        setInterval(() => {
+            const f = document.createElement('div');
+            f.className = 'floating';
+            f.innerText = ['🌸', '💖', '✨'][Math.floor(Math.random()*3)];
+            f.style.left = Math.random() * 100 + 'vw';
+            f.style.fontSize = '25px';
+            document.body.appendChild(f);
+            setTimeout(() => f.remove(), 6000);
+        }, 500);
+    </script>
+</body>
+</html>
